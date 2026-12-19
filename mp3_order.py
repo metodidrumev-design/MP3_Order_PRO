@@ -3884,7 +3884,7 @@ class MP3Order(QWidget):
             #        Край на блока:
             # ------------------------------------------------------------
 
-    def open_list(self):
+    def open_list(self, file_path=None):
 
         from PySide6.QtCore import QSettings
 
@@ -3908,15 +3908,45 @@ class MP3Order(QWidget):
 
             last_folder = ""
 
-        file_path, _ = QFileDialog.getOpenFileName(
-            self,
-            self.language_manager.get("open_list"),
-            last_folder,
-            self.language_manager.get("mp3_list_filter"),
-        )
+        # =================================================
+        # ИЗБОР НА ПРОЕКТ ИЛИ ДИРЕКТНО ОТВАРЯНЕ ОТ WINDOWS
+        # =================================================
+
+        if isinstance(file_path, os.PathLike):
+
+            file_path = os.fspath(file_path)
+
+        if not isinstance(file_path, str) or not file_path.strip():
+
+            file_path, _ = QFileDialog.getOpenFileName(
+                self,
+                self.language_manager.get("open_list"),
+                last_folder,
+                self.language_manager.get("mp3_list_filter"),
+            )
+
+        else:
+
+            file_path = os.path.abspath(file_path)
 
         if not file_path:
+
             return
+
+        # =================================================
+        # ЗАПАЗВАНЕ НА ПОСЛЕДНАТА ПАПКА
+        # =================================================
+
+        settings.setValue(
+            "last_main_open_project_folder",
+            os.path.dirname(file_path),
+        )
+
+        file_name = os.path.basename(file_path)
+
+        # =================================================
+        # ОТТУК НАДОЛУ ОСТАВА СЪЩЕСТВУВАЩИЯТ ТИ КОД
+        # =================================================
 
         # =================================================
         # ЗАПАЗВАМЕ ПОСЛЕДНАТА ПАПКА
@@ -7839,6 +7869,27 @@ class MP3Order(QWidget):
             self.search_edit.setCursorPosition(len(self.search_edit.text()))
 
 
+# =====================================================
+# ПОЛУЧАВАНЕ НА ПРОЕКТ, ОТВОРЕН ЧРЕЗ WINDOWS
+# =====================================================
+
+requested_project_path = None
+
+for argument in sys.argv[1:]:
+
+    candidate = argument.strip().strip('"')
+
+    if candidate.lower().endswith(".m3plist"):
+
+        candidate = os.path.abspath(candidate)
+
+        if os.path.isfile(candidate):
+
+            requested_project_path = candidate
+
+            break
+
+
 app = QApplication(sys.argv)
 
 
@@ -8340,6 +8391,17 @@ def start_program():
             window._startup_complete = True
 
             window.window_focus_manager.set_startup_complete()
+
+            # =================================================
+            # АВТОМАТИЧНО ОТВАРЯНЕ НА ПРОЕКТ ОТ WINDOWS
+            # =================================================
+
+            if requested_project_path:
+
+                QTimer.singleShot(
+                    1000,
+                    lambda path=requested_project_path: window.open_list(path),
+                )
 
     loading_timer = QTimer()
 
