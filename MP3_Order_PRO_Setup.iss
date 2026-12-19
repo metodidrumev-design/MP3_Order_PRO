@@ -48,6 +48,9 @@ RestartApplications=no
 Compression=lzma
 SolidCompression=yes
 
+; ОПОВЕСТЯВАМЕ WINDOWS ЗА ПРОМЯНАТА НА ФАЙЛОВАТА АСОЦИАЦИЯ
+ChangesAssociations=yes
+
 DisableProgramGroupPage=yes
 
 ; ============================================================
@@ -146,6 +149,25 @@ Name: "{autodesktop}\MP3 Order PRO"; Filename: "{app}\launcher.exe"; Tasks: desk
 [Run]
 
 Filename: "{app}\launcher.exe"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent
+
+; ============================================================
+; ФАЙЛОВА АСОЦИАЦИЯ ЗА .M3PLIST
+; ============================================================
+
+[Registry]
+
+; Свързваме разширението с уникален ProgID на MP3 Order PRO.
+Root: HKCR; Subkey: ".m3plist"; ValueType: string; ValueName: ""; ValueData: "MP3OrderPRO.Project"; Flags: uninsdeletevalue
+
+; Описание на типа файл. При деинсталиране се изтрива целият ProgID
+; заедно с DefaultIcon и shell\open\command.
+Root: HKCR; Subkey: "MP3OrderPRO.Project"; ValueType: string; ValueName: ""; ValueData: "MP3 Order PRO Project"; Flags: uninsdeletekey
+
+; Икона на проектните файлове.
+Root: HKCR; Subkey: "MP3OrderPRO.Project\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\MP3_Order_PRO.exe,0"
+
+; Отваряне на проекта директно с главния EXE, като пътят се подава като аргумент.
+Root: HKCR; Subkey: "MP3OrderPRO.Project\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\MP3_Order_PRO.exe"" ""%1"""
 
 ; ============================================================
 ; ДОПЪЛНИТЕЛНО ПОЧИСТВАНЕ
