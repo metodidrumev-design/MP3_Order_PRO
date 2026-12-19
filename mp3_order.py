@@ -1655,6 +1655,9 @@ class MP3Order(QWidget):
 
         self.loading_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
+        # ПОКАЗВАМЕ ЦЕЛИЯ ТЕКСТ ПРИ ДЪЛГО ИМЕ НА ПРОЕКТА
+        self.loading_label.setWordWrap(True)
+
         self.loading_progress = QProgressBar()
 
         self.loading_progress.setRange(0, 100)
@@ -1765,8 +1768,6 @@ class MP3Order(QWidget):
                 selection-background-color: {self.current_theme["table_selected"]};
                 selection-color: {self.current_theme["main_text"]};
             }}
-
-            
         """)
 
         self.table.setRowCount(25)
@@ -7689,9 +7690,16 @@ class MP3Order(QWidget):
             ):
 
                 # -------------------------------------------------
+                # АКО Е АКТИВЕН ДРУГ ПРОЗОРЕЦ (ID3 РЕДАКЦИЯ)
+                # ОСТАВЯМЕ СТРЕЛКИТЕ ДА РАБОТЯТ НОРМАЛНО
+                # -------------------------------------------------
+
+                if QApplication.activeWindow() is not self:
+
+                    return super().eventFilter(obj, event)
+
+                # -------------------------------------------------
                 # МЕНЮТО Е АКТИВНО
-                # → СТРЕЛКИТЕ СА САМО ЗА НАВИГАЦИЯ В МЕНЮТО
-                # → ПЕСЕНТА НЕ СЕ ПРЕВЪРТА
                 # -------------------------------------------------
 
                 if self._file_menu_selected:
@@ -7700,7 +7708,7 @@ class MP3Order(QWidget):
 
                 # -------------------------------------------------
                 # МЕНЮТО НЕ Е АКТИВНО
-                # → ← / → ПРЕВЪРТАТ ПЕСЕНТА
+                # ПРЕВЪРТАМЕ ПЕСЕНТА
                 # -------------------------------------------------
 
                 if self.vlc_player is not None:
